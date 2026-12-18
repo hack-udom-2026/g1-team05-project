@@ -20,32 +20,39 @@ function updateCounts() {
   doneCount.textContent = "ทำสำเร็จ: " + done;
 }
 
-addButton.addEventListener("click", function () {
-  const name = goalNameInput.value.trim();
-  if (name === "") {
-    return;
-  }
+async function callApi(method, path, body) {
+  const response = await fetch(path, {
+    method: method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  return response;
+}
 
+function makeGoalRow(goal) {
   const item = document.createElement("li");
+  item.dataset.id = goal.id;
+
+  const percent = goal.done ? 100 : 0;
 
   const row = document.createElement("div");
   row.className = "goal-row";
 
   const label = document.createElement("span");
-  label.textContent = name;
+  label.textContent = goal.title;
 
-  const percent = document.createElement("b");
-  percent.textContent = "0%";
+  const percentText = document.createElement("b");
+  percentText.textContent = percent + "%";
 
   row.appendChild(label);
-  row.appendChild(percent);
+  row.appendChild(percentText);
 
   const bar = document.createElement("div");
   bar.className = "bar";
 
   const fill = document.createElement("div");
   fill.className = "fill";
-  fill.style.width = "0%";
+  fill.style.width = percent + "%";
 
   const actions = document.createElement("div");
   actions.className = "actions";
@@ -53,6 +60,10 @@ addButton.addEventListener("click", function () {
   const doneButton = document.createElement("button");
   doneButton.className = "done-button";
   doneButton.textContent = "+10%";
+  if (percent === 100) {
+    doneButton.textContent = "ทำแล้ว ✓";
+    doneButton.classList.add("done");
+  }
 
   const editButton = document.createElement("button");
   editButton.className = "edit-button";
@@ -70,7 +81,33 @@ addButton.addEventListener("click", function () {
   item.appendChild(row);
   item.appendChild(bar);
   item.appendChild(actions);
-  goalList.appendChild(item);
+  return item;
+}
+
+async function loadGoals() {
+  const response = await fetch("/api/goals");
+  const goals = await response.json();
+  goals.forEach(function (goal) {
+    goalList.appendChild(makeGoalRow(goal));
+  });
+  updateCounts();
+}
+
+loadGoals();
+
+addButton.addEventListener("click", async function () {
+  const title = goalNameInput.value.trim();
+  if (title === "") {
+    return;
+  }
+
+  const response = await callApi("POST", "/api/goals", { title: title });
+  if (!response.ok) {
+    return;
+  }
+
+  const goal = await response.json();
+  goalList.appendChild(makeGoalRow(goal));
 
   goalNameInput.value = "";
   categoryInput.value = "หมวดหมู่";
@@ -78,20 +115,31 @@ addButton.addEventListener("click", function () {
   updateCounts();
 });
 
-goalList.addEventListener("click", function (event) {
+goalList.addEventListener("click", async function (event) {
   const editButton = event.target.closest(".edit-button");
   if (editButton !== null) {
     const item = editButton.closest("li");
     const name = prompt("ชื่อเป้าหมายใหม่", item.querySelector("span").textContent);
-    if (name !== null && name.trim() !== "") {
-      item.querySelector("span").textContent = name.trim();
+    if (name === null || name.trim() === "") {
+      return;
     }
+
+    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { title: name.trim() });
+    if (!response.ok) {
+      return;
+    }
+    item.querySelector("span").textContent = name.trim();
     return;
   }
 
   const deleteButton = event.target.closest(".delete-button");
   if (deleteButton !== null) {
-    deleteButton.closest("li").remove();
+    const item = deleteButton.closest("li");
+    const response = await callApi("DELETE", "/api/goals/" + item.dataset.id);
+    if (!response.ok) {
+      return;
+    }
+    item.remove();
     updateCounts();
     return;
   }
@@ -112,6 +160,7 @@ goalList.addEventListener("click", function (event) {
   if (percent === 100) {
     button.textContent = "ทำแล้ว ✓";
     button.classList.add("done");
+    await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true });
   }
   updateCounts();
 });
