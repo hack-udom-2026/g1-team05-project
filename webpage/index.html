@@ -3,11 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การบ้านของฉัน</title>
+  <title>My goal tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>การบ้านของฉัน</h1>
+  <h1>My goal tracker</h1>
+  <h2>เป้าหมายของฉัน</h2>
+
+  <div class="card">
+    <input id="goal-name" type="text" placeholder="ชื่อเป้าหมาย">
+
+    <select id="category">
+      <option>หมวดหมู่</option>
+      <option>เรียน</option>
+      <option>สุขภาพ</option>
+      <option>งานอดิเรก</option>
+      <option>การเงิน</option>
+      <option>พัฒนาตนเอง</option>
+    </select>
+
+    <input id="deadline" type="date">
+
+    <button id="add-button">เพิ่มเป้าหมาย</button>
+
+    <p id="total-count">จำนวนเป้าหมายทั้งหมด: 3</p>
+    <p id="done-count">ทำสำเร็จ: 0</p>
+  </div>
+
+  <ul id="goal-list">
+    <li>
+      <div class="goal-row"><span>อ่านหนังสือ 20 เล่ม</span><b>60%</b></div>
+      <div class="bar"><div class="fill" style="width: 60%"></div></div>
+      <div class="actions">
+        <button class="done-button">+10%</button>
+        <button class="edit-button">แก้ไข</button>
+        <button class="delete-button">ลบ</button>
+      </div>
+    </li>
+    <li>
+      <div class="goal-row"><span>ออกกำลังกายทุกวัน</span><b>35%</b></div>
+      <div class="bar"><div class="fill" style="width: 35%"></div></div>
+      <div class="actions">
+        <button class="done-button">+10%</button>
+        <button class="edit-button">แก้ไข</button>
+        <button class="delete-button">ลบ</button>
+      </div>
+    </li>
+    <li>
+      <div class="goal-row"><span>เรียนภาษาอังกฤษ</span><b>80%</b></div>
+      <div class="bar"><div class="fill" style="width: 80%"></div></div>
+      <div class="actions">
+        <button class="done-button">+10%</button>
+        <button class="edit-button">แก้ไข</button>
+        <button class="delete-button">ลบ</button>
+      </div>
+    </li>
+  </ul>
 
   <script src="script.js"></script>
 </body>
