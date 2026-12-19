@@ -139,6 +139,11 @@ li:last-child {
   color: #a86b3c;
 }
 
+.owner {
+  color: #9a846e;
+  font-size: 12px;
+}
+
 .deadline {
   margin-top: 4px;
   font-size: 13px;

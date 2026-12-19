@@ -4,5 +4,6 @@ CREATE TABLE IF NOT EXISTS goals (
   done INTEGER NOT NULL DEFAULT 0,
   category TEXT NOT NULL DEFAULT 'อื่นๆ',
   deadline TEXT,
-  completed_at TEXT
+  completed_at TEXT,
+  owner TEXT
 );

@@ -1,5 +1,6 @@
 // JavaScript: สิ่งที่เกิดขึ้นตอนกด
 
+const ownerInput = document.getElementById("owner-name");
 const goalNameInput = document.getElementById("goal-name");
 const deadlineInput = document.getElementById("deadline");
 const addButton = document.getElementById("add-button");
@@ -55,6 +56,14 @@ function makeGoalRow(goal) {
   percentText.textContent = percent + "%";
 
   row.appendChild(label);
+
+  if (goal.owner !== null && goal.owner !== undefined && goal.owner !== "") {
+    const ownerTag = document.createElement("small");
+    ownerTag.className = "owner";
+    ownerTag.textContent = "👤 " + goal.owner;
+    row.appendChild(ownerTag);
+  }
+
   row.appendChild(percentText);
 
   const bar = document.createElement("div");
@@ -178,7 +187,7 @@ addButton.addEventListener("click", async function () {
     return;
   }
 
-  const response = await callApi("POST", "/api/goals", { title: title, category: guessCategory(title), deadline: deadlineInput.value });
+  const response = await callApi("POST", "/api/goals", { title: title, category: guessCategory(title), deadline: deadlineInput.value, owner: ownerInput.value.trim() });
   if (!response.ok) {
     return;
   }
@@ -234,8 +243,11 @@ goalList.addEventListener("click", async function (event) {
   const deleteButton = event.target.closest(".delete-button");
   if (deleteButton !== null) {
     const item = deleteButton.closest("li");
-    const response = await callApi("DELETE", "/api/goals/" + item.dataset.id);
+    const response = await callApi("DELETE", "/api/goals/" + item.dataset.id, { owner: ownerInput.value.trim() });
     if (!response.ok) {
+      if (response.status === 403) {
+        alert("ลบได้เฉพาะเป้าหมายของตัวเองนะ");
+      }
       return;
     }
     item.remove();
