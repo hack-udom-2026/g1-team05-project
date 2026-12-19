@@ -139,9 +139,22 @@ li:last-child {
   color: #a86b3c;
 }
 
+#add-card,
+#goal-list {
+  display: none;
+}
+
+#logout-button {
+  background-color: #9a846e;
+}
+
 .owner {
   color: #9a846e;
   font-size: 12px;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .deadline {

@@ -1,12 +1,21 @@
 // JavaScript: สิ่งที่เกิดขึ้นตอนกด
 
-const ownerInput = document.getElementById("owner-name");
 const goalNameInput = document.getElementById("goal-name");
 const deadlineInput = document.getElementById("deadline");
 const addButton = document.getElementById("add-button");
 const goalList = document.getElementById("goal-list");
 const totalCount = document.getElementById("total-count");
 const doneCount = document.getElementById("done-count");
+const loginCard = document.getElementById("login-card");
+const addCard = document.getElementById("add-card");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("login-button");
+const registerButton = document.getElementById("register-button");
+const logoutButton = document.getElementById("logout-button");
+const currentUserText = document.getElementById("current-user");
+
+let ownerEmail = "";
 
 function updateCounts() {
   const items = goalList.querySelectorAll("li:not(.category-header)");
@@ -154,6 +163,9 @@ const categoryIcons = {
 
 async function loadGoals() {
   const response = await fetch("/api/goals");
+  if (!response.ok) {
+    return;
+  }
   const goals = await response.json();
 
   goalList.innerHTML = "";
@@ -180,7 +192,66 @@ async function loadGoals() {
   updateCounts();
 }
 
-loadGoals();
+function showLoggedIn(email) {
+  ownerEmail = email;
+  currentUserText.textContent = "👤 " + email;
+  loginCard.style.display = "none";
+  addCard.style.display = "block";
+  goalList.style.display = "block";
+  loadGoals();
+}
+
+function showLoggedOut() {
+  ownerEmail = "";
+  loginCard.style.display = "block";
+  addCard.style.display = "none";
+  goalList.style.display = "none";
+  goalList.innerHTML = "";
+}
+
+async function checkLogin() {
+  const response = await fetch("/api/me");
+  if (response.ok) {
+    const user = await response.json();
+    showLoggedIn(user.email);
+  } else {
+    showLoggedOut();
+  }
+}
+
+checkLogin();
+
+loginButton.addEventListener("click", async function () {
+  const response = await callApi("POST", "/api/auth/login", { email: emailInput.value, password: passwordInput.value });
+  if (!response.ok) {
+    alert("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    return;
+  }
+  const user = await response.json();
+  emailInput.value = "";
+  passwordInput.value = "";
+  showLoggedIn(user.email);
+});
+
+registerButton.addEventListener("click", async function () {
+  const response = await callApi("POST", "/api/auth/register", { email: emailInput.value, password: passwordInput.value });
+  if (!response.ok) {
+    const data = await response.json().catch(function () {
+      return {};
+    });
+    alert(data.error || "สมัครไม่สำเร็จ");
+    return;
+  }
+  const user = await response.json();
+  emailInput.value = "";
+  passwordInput.value = "";
+  showLoggedIn(user.email);
+});
+
+logoutButton.addEventListener("click", async function () {
+  await callApi("POST", "/api/auth/logout");
+  showLoggedOut();
+});
 
 addButton.addEventListener("click", async function () {
   const title = goalNameInput.value.trim();
@@ -188,7 +259,7 @@ addButton.addEventListener("click", async function () {
     return;
   }
 
-  const response = await callApi("POST", "/api/goals", { title: title, category: guessCategory(title), deadline: deadlineInput.value, owner: ownerInput.value.trim() });
+  const response = await callApi("POST", "/api/goals", { title: title, category: guessCategory(title), deadline: deadlineInput.value });
   if (!response.ok) {
     return;
   }
@@ -201,7 +272,7 @@ addButton.addEventListener("click", async function () {
 
 function isNotMine(item) {
   const goalOwner = item.dataset.owner || "";
-  return goalOwner !== "" && goalOwner !== ownerInput.value.trim();
+  return goalOwner !== "" && goalOwner !== ownerEmail;
 }
 
 goalList.addEventListener("click", async function (event) {
@@ -244,7 +315,7 @@ goalList.addEventListener("click", async function (event) {
       if (doneDate !== null) {
         doneDate.remove();
       }
-      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false, owner: ownerInput.value.trim() });
+      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false });
     }
     updateCounts();
     return;
@@ -253,7 +324,7 @@ goalList.addEventListener("click", async function (event) {
   const deleteButton = event.target.closest(".delete-button");
   if (deleteButton !== null) {
     const item = deleteButton.closest("li");
-    const response = await callApi("DELETE", "/api/goals/" + item.dataset.id, { owner: ownerInput.value.trim() });
+    const response = await callApi("DELETE", "/api/goals/" + item.dataset.id);
     if (!response.ok) {
       if (response.status === 403) {
         alert("ลบได้เฉพาะเป้าหมายของตัวเองนะ");
@@ -285,7 +356,7 @@ goalList.addEventListener("click", async function (event) {
   if (percent === 100) {
     button.textContent = "ทำแล้ว ✓";
     button.classList.add("done");
-    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true, owner: ownerInput.value.trim() });
+    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true });
     if (response.ok) {
       const updated = await response.json();
       if (updated.completedAt !== null && updated.completedAt !== undefined) {
