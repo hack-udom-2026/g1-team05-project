@@ -43,6 +43,7 @@ function makeCompletedDate(iso) {
 function makeGoalRow(goal) {
   const item = document.createElement("li");
   item.dataset.id = goal.id;
+  item.dataset.owner = goal.owner || "";
 
   const percent = goal.done ? 100 : 0;
 
@@ -198,6 +199,11 @@ addButton.addEventListener("click", async function () {
   deadlineInput.value = "";
 });
 
+function isNotMine(item) {
+  const goalOwner = item.dataset.owner || "";
+  return goalOwner !== "" && goalOwner !== ownerInput.value.trim();
+}
+
 goalList.addEventListener("click", async function (event) {
   const editButton = event.target.closest(".edit-button");
   if (editButton !== null) {
@@ -218,6 +224,10 @@ goalList.addEventListener("click", async function (event) {
   const minusButton = event.target.closest(".minus-button");
   if (minusButton !== null) {
     const item = minusButton.closest("li");
+    if (isNotMine(item)) {
+      alert("ปรับเปอร์เซ็นต์ได้เฉพาะเป้าหมายของตัวเองนะ");
+      return;
+    }
     const percentText = item.querySelector("b");
     let percent = parseInt(percentText.textContent, 10);
     const wasDone = percent === 100;
@@ -234,7 +244,7 @@ goalList.addEventListener("click", async function (event) {
       if (doneDate !== null) {
         doneDate.remove();
       }
-      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false });
+      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false, owner: ownerInput.value.trim() });
     }
     updateCounts();
     return;
@@ -261,6 +271,10 @@ goalList.addEventListener("click", async function (event) {
   }
 
   const item = button.closest("li");
+  if (isNotMine(item)) {
+    alert("ปรับเปอร์เซ็นต์ได้เฉพาะเป้าหมายของตัวเองนะ");
+    return;
+  }
   const percentText = item.querySelector("b");
   let percent = parseInt(percentText.textContent, 10);
   percent = Math.min(percent + 10, 100);
@@ -271,7 +285,7 @@ goalList.addEventListener("click", async function (event) {
   if (percent === 100) {
     button.textContent = "ทำแล้ว ✓";
     button.classList.add("done");
-    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true });
+    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true, owner: ownerInput.value.trim() });
     if (response.ok) {
       const updated = await response.json();
       if (updated.completedAt !== null && updated.completedAt !== undefined) {

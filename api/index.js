@@ -67,6 +67,13 @@ app.put("/api/goals/:id", async (req, res) => {
   }
 
   const body = req.body || {};
+  const goalOwner = row.owner || "";
+  const requester = typeof body.owner === "string" ? body.owner.trim() : "";
+  if (body.done !== undefined && goalOwner !== "" && goalOwner !== requester) {
+    res.status(403).json({ error: "ปรับเปอร์เซ็นต์ได้เฉพาะเป้าหมายของตัวเอง" });
+    return;
+  }
+
   const title = body.title === undefined ? row.title : String(body.title);
   const done = body.done === undefined ? row.done : body.done ? 1 : 0;
   let completedAt = row.completed_at;
