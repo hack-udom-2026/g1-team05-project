@@ -6,18 +6,31 @@ import { env } from "cloudflare:workers";
 const app = express();
 app.use(express.json());
 
+const categories = ["เรียน", "สุขภาพ", "งานอดิเรก", "การเงิน", "พัฒนาตนเอง"];
+
 let ready;
 function ensureTable() {
   if (ready === undefined) {
-    ready = env.DB.prepare(
-      "CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)"
-    ).run();
+    ready = (async () => {
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, category TEXT NOT NULL DEFAULT 'อื่นๆ', deadline TEXT, completed_at TEXT)"
+      ).run();
+      try {
+        await env.DB.prepare("ALTER TABLE goals ADD COLUMN category TEXT NOT NULL DEFAULT 'อื่นๆ'").run();
+      } catch (error) {}
+      try {
+        await env.DB.prepare("ALTER TABLE goals ADD COLUMN deadline TEXT").run();
+      } catch (error) {}
+      try {
+        await env.DB.prepare("ALTER TABLE goals ADD COLUMN completed_at TEXT").run();
+      } catch (error) {}
+    })();
   }
   return ready;
 }
 
 function toGoal(row) {
-  return { id: row.id, title: row.title, done: row.done === 1 };
+  return { id: row.id, title: row.title, done: row.done === 1, category: row.category || "อื่นๆ", deadline: row.deadline || null, completedAt: row.completed_at || null };
 }
 
 app.get("/api/goals", async (req, res) => {
@@ -35,7 +48,9 @@ app.post("/api/goals", async (req, res) => {
     return;
   }
 
-  const result = await env.DB.prepare("INSERT INTO goals (title, done) VALUES (?, 0) RETURNING *").bind(title).all();
+  const category = categories.includes(body.category) ? body.category : "อื่นๆ";
+  const deadline = typeof body.deadline === "string" && body.deadline !== "" ? body.deadline : null;
+  const result = await env.DB.prepare("INSERT INTO goals (title, done, category, deadline) VALUES (?, 0, ?, ?) RETURNING *").bind(title, category, deadline).all();
   res.status(201).json(toGoal(result.results[0]));
 });
 
@@ -50,8 +65,12 @@ app.put("/api/goals/:id", async (req, res) => {
   const body = req.body || {};
   const title = body.title === undefined ? row.title : String(body.title);
   const done = body.done === undefined ? row.done : body.done ? 1 : 0;
+  let completedAt = row.completed_at;
+  if (body.done !== undefined) {
+    completedAt = done === 1 ? new Date().toISOString().slice(0, 10) : null;
+  }
 
-  const result = await env.DB.prepare("UPDATE goals SET title = ?, done = ? WHERE id = ? RETURNING *").bind(title, done, row.id).all();
+  const result = await env.DB.prepare("UPDATE goals SET title = ?, done = ?, completed_at = ? WHERE id = ? RETURNING *").bind(title, done, completedAt, row.id).all();
   res.json(toGoal(result.results[0]));
 });
 

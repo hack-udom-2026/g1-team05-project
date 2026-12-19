@@ -139,6 +139,19 @@ li:last-child {
   color: #a86b3c;
 }
 
+.deadline {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9a846e;
+}
+
+.completed-date {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #79a56b;
+}
+
 .bar {
   height: 8px;
   margin-top: 10px;
@@ -153,6 +166,38 @@ li:last-child {
   border-radius: 20px;
 }
 
+.category-header {
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #fffaf2;
+  background-color: #b07c50;
+}
+
+.category-header[data-category="เรียน"] {
+  background-color: #6c8ebf;
+}
+
+.category-header[data-category="สุขภาพ"] {
+  background-color: #79a56b;
+}
+
+.category-header[data-category="งานอดิเรก"] {
+  background-color: #b98ec9;
+}
+
+.category-header[data-category="การเงิน"] {
+  background-color: #d4a017;
+}
+
+.category-header[data-category="พัฒนาตนเอง"] {
+  background-color: #e07b54;
+}
+
+.category-header[data-category="อื่นๆ"] {
+  background-color: #9a846e;
+}
+
 .actions {
   display: flex;
   gap: 8px;
@@ -161,6 +206,7 @@ li:last-child {
 
 .done-button,
 .edit-button,
+.minus-button,
 .delete-button {
   width: auto;
   padding: 6px 14px;
@@ -176,11 +222,40 @@ li:last-child {
   background-color: #b07c50;
 }
 
-.delete-button {
+.minus-button {
   background-color: #a86b3c;
+}
+
+.delete-button {
+  background-color: #c0392b;
 }
 
 .done-button.done {
   background: #e7d5b8;
   color: #6f4e37;
+}
+
+.glitter {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  color: #dcdce4;
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 14px currentColor;
+  animation-name: glitter-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes glitter-twinkle {
+  0%,
+  100% {
+    transform: scale(0.7) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.25) rotate(25deg);
+    opacity: 1;
+  }
 }

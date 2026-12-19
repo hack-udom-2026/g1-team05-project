@@ -1,5 +1,8 @@
 CREATE TABLE IF NOT EXISTS goals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
-  done INTEGER NOT NULL DEFAULT 0
+  done INTEGER NOT NULL DEFAULT 0,
+  category TEXT NOT NULL DEFAULT 'อื่นๆ',
+  deadline TEXT,
+  completed_at TEXT
 );
