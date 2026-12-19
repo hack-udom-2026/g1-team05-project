@@ -6,18 +6,28 @@ import { env } from "cloudflare:workers";
 const app = express();
 app.use(express.json());
 
-let goals = [
-  { id: 1, title: "อ่านหนังสือ 20 เล่ม", done: false },
-  { id: 2, title: "ออกกำลังกายทุกวัน", done: false },
-  { id: 3, title: "เรียนภาษาอังกฤษ", done: false },
-];
-let nextId = 4;
+let ready;
+function ensureTable() {
+  if (ready === undefined) {
+    ready = env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS goals (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)"
+    ).run();
+  }
+  return ready;
+}
 
-app.get("/api/goals", (req, res) => {
-  res.json(goals);
+function toGoal(row) {
+  return { id: row.id, title: row.title, done: row.done === 1 };
+}
+
+app.get("/api/goals", async (req, res) => {
+  await ensureTable();
+  const result = await env.DB.prepare("SELECT * FROM goals ORDER BY id").all();
+  res.json(result.results.map(toGoal));
 });
 
-app.post("/api/goals", (req, res) => {
+app.post("/api/goals", async (req, res) => {
+  await ensureTable();
   const body = req.body || {};
   const title = typeof body.title === "string" ? body.title.trim() : "";
   if (title === "") {
@@ -25,37 +35,33 @@ app.post("/api/goals", (req, res) => {
     return;
   }
 
-  const goal = { id: nextId, title: title, done: false };
-  nextId = nextId + 1;
-  goals.push(goal);
-  res.status(201).json(goal);
+  const result = await env.DB.prepare("INSERT INTO goals (title, done) VALUES (?, 0) RETURNING *").bind(title).all();
+  res.status(201).json(toGoal(result.results[0]));
 });
 
-app.put("/api/goals/:id", (req, res) => {
-  const goal = goals.find((item) => item.id === Number(req.params.id));
-  if (goal === undefined) {
+app.put("/api/goals/:id", async (req, res) => {
+  await ensureTable();
+  const row = await env.DB.prepare("SELECT * FROM goals WHERE id = ?").bind(Number(req.params.id)).first();
+  if (row === null) {
     res.status(404).json({ error: "ไม่พบเป้าหมายนี้" });
     return;
   }
 
   const body = req.body || {};
-  if (body.title !== undefined) {
-    goal.title = String(body.title);
-  }
-  if (body.done !== undefined) {
-    goal.done = Boolean(body.done);
-  }
-  res.json(goal);
+  const title = body.title === undefined ? row.title : String(body.title);
+  const done = body.done === undefined ? row.done : body.done ? 1 : 0;
+
+  const result = await env.DB.prepare("UPDATE goals SET title = ?, done = ? WHERE id = ? RETURNING *").bind(title, done, row.id).all();
+  res.json(toGoal(result.results[0]));
 });
 
-app.delete("/api/goals/:id", (req, res) => {
-  const index = goals.findIndex((item) => item.id === Number(req.params.id));
-  if (index === -1) {
+app.delete("/api/goals/:id", async (req, res) => {
+  await ensureTable();
+  const result = await env.DB.prepare("DELETE FROM goals WHERE id = ?").bind(Number(req.params.id)).run();
+  if (result.meta.changes === 0) {
     res.status(404).json({ error: "ไม่พบเป้าหมายนี้" });
     return;
   }
-
-  goals.splice(index, 1);
   res.status(204).end();
 });
 
