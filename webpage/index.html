@@ -7,31 +7,79 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>My goal tracker</h1>
-  <h2>เป้าหมายของฉัน</h2>
+  <div id="page-home" class="page active">
+    <div id="page-header">
+      <h1>My goal tracker</h1>
+      <p id="today-text"></p>
+    </div>
 
-  <div class="card" id="login-card">
-    <input id="email" type="email" placeholder="อีเมล">
-    <input id="password" type="password" placeholder="รหัสผ่าน (4 ตัวขึ้นไป)">
-    <button id="login-button">เข้าสู่ระบบ</button>
-    <button id="register-button">สมัครใหม่</button>
+    <h2>เป้าหมายของฉัน</h2>
+
+    <div class="card" id="login-card">
+      <div class="login-row">
+        <input id="phone" type="tel" inputmode="numeric" placeholder="เบอร์โทร">
+        <input id="student-id" type="text" inputmode="numeric" placeholder="รหัสนักเรียน">
+      </div>
+      <button id="login-button">เข้าสู่ระบบ</button>
+      <button id="register-button">สมัครสมาชิก</button>
+      <p>คนใหม่กดสมัครสมาชิกก่อนครั้งเดียว หลังจากนั้นกดเข้าสู่ระบบทุกครั้ง</p>
+    </div>
+
+    <div class="card" id="day-goals-card">
+      <p id="day-goals-title">📌 วันนี้ต้องทำอะไร</p>
+      <div id="day-goals-list"></div>
+    </div>
+
+    <div class="card" id="add-card">
+      <p id="total-count">จำนวนเป้าหมายทั้งหมด: 0</p>
+      <p id="done-count">ทำสำเร็จ: 0</p>
+    </div>
+
+    <ul id="goal-list"></ul>
   </div>
 
-  <div class="card" id="add-card">
-    <input id="goal-name" type="text" placeholder="ชื่อเป้าหมาย">
+  <div id="page-stats" class="page">
+    <h2>สถิติ</h2>
 
-    <input id="deadline" type="date">
+    <div class="card">
+      <p id="stats-total">จำนวนเป้าหมายทั้งหมด: 0</p>
+      <p id="stats-done">ทำสำเร็จ: 0</p>
+      <p id="stats-not-done">กำลังทำ: 0</p>
+      <p id="stats-percent">ความสำเร็จรวม: 0%</p>
+      <div class="bar"><div id="stats-fill" class="fill"></div></div>
+    </div>
 
-    <button id="add-button">เพิ่มเป้าหมาย</button>
-
-    <p id="current-user"></p>
-    <button id="logout-button">ออกจากระบบ</button>
-
-    <p id="total-count">จำนวนเป้าหมายทั้งหมด: 0</p>
-    <p id="done-count">ทำสำเร็จ: 0</p>
+    <div class="card">
+      <p>หมวดหมู่</p>
+      <div id="stats-categories"></div>
+    </div>
   </div>
 
-  <ul id="goal-list"></ul>
+  <div id="page-settings" class="page">
+    <h2>ตั้งค่า</h2>
+
+    <div class="card">
+      <p>บัญชีของฉัน</p>
+      <p id="current-user">ยังไม่ได้เข้าสู่ระบบ</p>
+      <button id="logout-button">ออกจากระบบ</button>
+    </div>
+
+    <div class="card">
+      <p>การแสดงผล</p>
+      <label class="setting-row">
+        <input type="checkbox" id="hide-done">
+        <span>ซ่อนเป้าหมายที่คอมพลีทแล้ว</span>
+      </label>
+    </div>
+  </div>
+
+  <button id="fab-add">+</button>
+
+  <nav id="bottom-menu">
+    <button class="menu-item active" data-page="home">🏠<br>หน้าหลัก</button>
+    <button class="menu-item" data-page="stats">📊<br>สถิติ</button>
+    <button class="menu-item" data-page="settings">⚙️<br>ตั้งค่า</button>
+  </nav>
 
   <script src="script.js"></script>
 </body>

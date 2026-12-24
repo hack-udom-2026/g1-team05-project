@@ -1,21 +1,28 @@
 // JavaScript: สิ่งที่เกิดขึ้นตอนกด
 
-const goalNameInput = document.getElementById("goal-name");
-const deadlineInput = document.getElementById("deadline");
-const addButton = document.getElementById("add-button");
 const goalList = document.getElementById("goal-list");
 const totalCount = document.getElementById("total-count");
 const doneCount = document.getElementById("done-count");
+const todayText = document.getElementById("today-text");
+const fabAdd = document.getElementById("fab-add");
+const hideDoneCheckbox = document.getElementById("hide-done");
+const dayGoalsTitle = document.getElementById("day-goals-title");
+const dayGoalsList = document.getElementById("day-goals-list");
 const loginCard = document.getElementById("login-card");
 const addCard = document.getElementById("add-card");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
+const phoneInput = document.getElementById("phone");
+const studentIdInput = document.getElementById("student-id");
 const loginButton = document.getElementById("login-button");
 const registerButton = document.getElementById("register-button");
 const logoutButton = document.getElementById("logout-button");
 const currentUserText = document.getElementById("current-user");
 
-let ownerEmail = "";
+let allGoals = [];
+let userPhone = "";
+
+const today = new Date();
+todayText.textContent = today.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const todayIso = isoDate(today.getFullYear(), today.getMonth(), today.getDate());
 
 function updateCounts() {
   const items = goalList.querySelectorAll("li:not(.category-header)");
@@ -49,10 +56,27 @@ function makeCompletedDate(iso) {
   return doneDate;
 }
 
+function statusText(percent) {
+  if (percent === 100) {
+    return "คอมพลีท";
+  }
+  if (percent > 0) {
+    return "กำลังทำ";
+  }
+  return "ยังไม่เริ่ม";
+}
+
+function setStatus(item, percent) {
+  const status = item.querySelector(".status");
+  status.textContent = statusText(percent);
+  status.dataset.status = percent === 100 ? "done" : percent > 0 ? "doing" : "todo";
+  item.querySelector("b").textContent = percent + "%";
+  item.querySelector(".fill").style.width = percent + "%";
+}
+
 function makeGoalRow(goal) {
   const item = document.createElement("li");
   item.dataset.id = goal.id;
-  item.dataset.owner = goal.owner || "";
 
   const percent = goal.done ? 100 : 0;
 
@@ -62,18 +86,16 @@ function makeGoalRow(goal) {
   const label = document.createElement("span");
   label.textContent = goal.title;
 
+  const status = document.createElement("small");
+  status.className = "status";
+  status.textContent = statusText(percent);
+  status.dataset.status = percent === 100 ? "done" : percent > 0 ? "doing" : "todo";
+
   const percentText = document.createElement("b");
   percentText.textContent = percent + "%";
 
   row.appendChild(label);
-
-  if (goal.owner !== null && goal.owner !== undefined && goal.owner !== "") {
-    const ownerTag = document.createElement("small");
-    ownerTag.className = "owner";
-    ownerTag.textContent = "👤 " + goal.owner;
-    row.appendChild(ownerTag);
-  }
-
+  row.appendChild(status);
   row.appendChild(percentText);
 
   const bar = document.createElement("div");
@@ -86,29 +108,24 @@ function makeGoalRow(goal) {
   const actions = document.createElement("div");
   actions.className = "actions";
 
-  const doneButton = document.createElement("button");
-  doneButton.className = "done-button";
-  doneButton.textContent = "+10%";
+  const completeButton = document.createElement("button");
+  completeButton.className = "complete-button";
+  completeButton.textContent = "✓ เสร็จแล้ว";
   if (percent === 100) {
-    doneButton.textContent = "ทำแล้ว ✓";
-    doneButton.classList.add("done");
+    completeButton.textContent = "คอมพลีท ✓";
+    completeButton.classList.add("done");
   }
 
   const editButton = document.createElement("button");
   editButton.className = "edit-button";
   editButton.textContent = "แก้ไข";
 
-  const minusButton = document.createElement("button");
-  minusButton.className = "minus-button";
-  minusButton.textContent = "-10%";
-
   const deleteButton = document.createElement("button");
   deleteButton.className = "delete-button";
   deleteButton.textContent = "ลบ";
 
-  actions.appendChild(doneButton);
+  actions.appendChild(completeButton);
   actions.appendChild(editButton);
-  actions.appendChild(minusButton);
   actions.appendChild(deleteButton);
 
   bar.appendChild(fill);
@@ -130,14 +147,14 @@ function makeGoalRow(goal) {
   return item;
 }
 
-const categoryOrder = ["เรียน", "สุขภาพ", "งานอดิเรก", "การเงิน", "พัฒนาตนเอง", "อื่นๆ"];
+const categoryOrder = ["เรียน", "สุขภาพ", "งานอดิเรก", "การเงิน", "พัฒนาตนเอง"];
 
 const categoryKeywords = {
-  "เรียน": ["อ่าน", "เรียน", "การบ้าน", "สอบ", "ทบทวน", "ภาษา", "คณิต", "วิทย์", "เขียน"],
-  "สุขภาพ": ["ดื่มน้ำ", "นอน", "วิ่ง", "ออกกำลัง", "กีฬา", "โยคะ", "เดิน", "สุขภาพ", "ลดน้ำหนัก", "ฟิตเนส"],
-  "งานอดิเรก": ["เล่น", "วาดรูป", "ดูหนัง", "ฟังเพลง", "เกม", "ทำอาหาร", "ถ่ายรูป", "ร้องเพลง"],
-  "การเงิน": ["ออม", "เงิน", "ลงทุน", "ประหยัด", "งบ", "ขาย", "รายได้"],
-  "พัฒนาตนเอง": ["สมาธิ", "พัฒนา", "วางแผน", "สกิล", "คอร์ส"]
+  "เรียน": ["อ่าน", "เรียน", "การบ้าน", "สอบ", "ทบทวน", "ภาษา", "คณิต", "วิทย์", "เขียน", "ศึกษา", "คำศัพท์", "ติว", "รายงาน", "โปรเจกต์"],
+  "สุขภาพ": ["ดื่มน้ำ", "นอน", "วิ่ง", "ออกกำลัง", "กีฬา", "โยคะ", "เดิน", "สุขภาพ", "ลดน้ำหนัก", "ฟิตเนส", "อาหาร", "กิน", "พักผ่อน", "ฟิต"],
+  "งานอดิเรก": ["เล่น", "วาดรูป", "ดูหนัง", "ฟังเพลง", "เกม", "ทำอาหาร", "ถ่ายรูป", "ร้องเพลง", "กีตาร์", "ดนตรี", "ปลูกต้นไม้"],
+  "การเงิน": ["ออม", "เงิน", "ลงทุน", "ประหยัด", "งบ", "ขาย", "รายได้", "บัญชี", "ธนาคาร"],
+  "พัฒนาตนเอง": ["สมาธิ", "พัฒนา", "วางแผน", "สกิล", "คอร์ส", "นิสัย", "ฝึก", "ไดอารี่"]
 };
 
 function guessCategory(title) {
@@ -149,7 +166,7 @@ function guessCategory(title) {
       return category;
     }
   }
-  return null;
+  return "พัฒนาตนเอง";
 }
 
 const categoryIcons = {
@@ -157,9 +174,61 @@ const categoryIcons = {
   "สุขภาพ": "💪",
   "งานอดิเรก": "🎨",
   "การเงิน": "💰",
-  "พัฒนาตนเอง": "✨",
-  "อื่นๆ": "📌"
+  "พัฒนาตนเอง": "✨"
 };
+
+function isoDate(year, month, day) {
+  return year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+}
+
+function renderDayGoals() {
+  dayGoalsTitle.textContent = "📌 วันนี้ต้องทำอะไร";
+  const items = allGoals.filter(function (goal) {
+    return goal.deadline === todayIso;
+  });
+
+  dayGoalsList.innerHTML = "";
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "ไม่มีเป้าหมายสำหรับวันนี้";
+    dayGoalsList.appendChild(empty);
+    return;
+  }
+
+  items.forEach(function (goal) {
+    const line = document.createElement("div");
+    line.className = "day-goal-row";
+
+    const name = document.createElement("span");
+    name.textContent = goal.title;
+
+    const status = document.createElement("small");
+    status.className = "status";
+    if (goal.done) {
+      status.textContent = "คอมพลีท ✓";
+      status.dataset.status = "done";
+    } else {
+      status.textContent = "ยังไม่เสร็จ";
+      status.dataset.status = "todo";
+    }
+
+    line.appendChild(name);
+    line.appendChild(status);
+    dayGoalsList.appendChild(line);
+  });
+}
+
+fabAdd.addEventListener("click", async function () {
+  const title = prompt("ชื่อเป้าหมายที่อยากเพิ่ม");
+  if (title === null || title.trim() === "") {
+    return;
+  }
+  const response = await callApi("POST", "/api/goals", { title: title.trim(), category: guessCategory(title.trim()), deadline: todayIso });
+  if (!response.ok) {
+    return;
+  }
+  await loadGoals();
+});
 
 async function loadGoals() {
   const response = await fetch("/api/goals");
@@ -167,11 +236,15 @@ async function loadGoals() {
     return;
   }
   const goals = await response.json();
+  allGoals = goals;
+  const shown = hideDoneCheckbox.checked ? goals.filter(function (goal) {
+    return !goal.done;
+  }) : goals;
 
   goalList.innerHTML = "";
 
   categoryOrder.forEach(function (category) {
-    const group = goals.filter(function (goal) {
+    const group = shown.filter(function (goal) {
       return goal.category === category;
     });
     if (group.length === 0) {
@@ -190,30 +263,37 @@ async function loadGoals() {
   });
 
   updateCounts();
+  renderDayGoals();
 }
 
-function showLoggedIn(email) {
-  ownerEmail = email;
-  currentUserText.textContent = "👤 " + email;
+function showLoggedIn(phone) {
+  userPhone = phone;
+  currentUserText.textContent = "👤 " + phone;
   loginCard.style.display = "none";
   addCard.style.display = "block";
   goalList.style.display = "block";
+  fabAdd.style.display = "block";
   loadGoals();
 }
 
 function showLoggedOut() {
-  ownerEmail = "";
+  userPhone = "";
+  currentUserText.textContent = "ยังไม่ได้เข้าสู่ระบบ";
   loginCard.style.display = "block";
   addCard.style.display = "none";
   goalList.style.display = "none";
+  fabAdd.style.display = "none";
   goalList.innerHTML = "";
+  allGoals = [];
+  updateCounts();
+  renderDayGoals();
 }
 
 async function checkLogin() {
   const response = await fetch("/api/me");
   if (response.ok) {
     const user = await response.json();
-    showLoggedIn(user.email);
+    showLoggedIn(user.phone);
   } else {
     showLoggedOut();
   }
@@ -222,19 +302,22 @@ async function checkLogin() {
 checkLogin();
 
 loginButton.addEventListener("click", async function () {
-  const response = await callApi("POST", "/api/auth/login", { email: emailInput.value, password: passwordInput.value });
+  const response = await callApi("POST", "/api/auth/login", { phone: phoneInput.value, studentId: studentIdInput.value });
   if (!response.ok) {
-    alert("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    const data = await response.json().catch(function () {
+      return {};
+    });
+    alert(data.error || "เบอร์โทรหรือรหัสนักเรียนไม่ถูกต้อง");
     return;
   }
   const user = await response.json();
-  emailInput.value = "";
-  passwordInput.value = "";
-  showLoggedIn(user.email);
+  phoneInput.value = "";
+  studentIdInput.value = "";
+  showLoggedIn(user.phone);
 });
 
 registerButton.addEventListener("click", async function () {
-  const response = await callApi("POST", "/api/auth/register", { email: emailInput.value, password: passwordInput.value });
+  const response = await callApi("POST", "/api/auth/register", { phone: phoneInput.value, studentId: studentIdInput.value });
   if (!response.ok) {
     const data = await response.json().catch(function () {
       return {};
@@ -243,37 +326,15 @@ registerButton.addEventListener("click", async function () {
     return;
   }
   const user = await response.json();
-  emailInput.value = "";
-  passwordInput.value = "";
-  showLoggedIn(user.email);
+  phoneInput.value = "";
+  studentIdInput.value = "";
+  showLoggedIn(user.phone);
 });
 
 logoutButton.addEventListener("click", async function () {
   await callApi("POST", "/api/auth/logout");
   showLoggedOut();
 });
-
-addButton.addEventListener("click", async function () {
-  const title = goalNameInput.value.trim();
-  if (title === "") {
-    return;
-  }
-
-  const response = await callApi("POST", "/api/goals", { title: title, category: guessCategory(title), deadline: deadlineInput.value });
-  if (!response.ok) {
-    return;
-  }
-
-  await loadGoals();
-
-  goalNameInput.value = "";
-  deadlineInput.value = "";
-});
-
-function isNotMine(item) {
-  const goalOwner = item.dataset.owner || "";
-  return goalOwner !== "" && goalOwner !== ownerEmail;
-}
 
 goalList.addEventListener("click", async function (event) {
   const editButton = event.target.closest(".edit-button");
@@ -292,30 +353,21 @@ goalList.addEventListener("click", async function (event) {
     return;
   }
 
-  const minusButton = event.target.closest(".minus-button");
-  if (minusButton !== null) {
-    const item = minusButton.closest("li");
-    if (isNotMine(item)) {
-      alert("ปรับเปอร์เซ็นต์ได้เฉพาะเป้าหมายของตัวเองนะ");
+  const completeButton = event.target.closest(".complete-button");
+  if (completeButton !== null) {
+    if (completeButton.classList.contains("done")) {
       return;
     }
-    const percentText = item.querySelector("b");
-    let percent = parseInt(percentText.textContent, 10);
-    const wasDone = percent === 100;
-    percent = Math.max(percent - 10, 0);
-
-    percentText.textContent = percent + "%";
-    item.querySelector(".fill").style.width = percent + "%";
-
-    if (wasDone) {
-      const doneButton = item.querySelector(".done-button");
-      doneButton.textContent = "+10%";
-      doneButton.classList.remove("done");
-      const doneDate = item.querySelector(".completed-date");
-      if (doneDate !== null) {
-        doneDate.remove();
+    const item = completeButton.closest("li");
+    setStatus(item, 100);
+    completeButton.textContent = "คอมพลีท ✓";
+    completeButton.classList.add("done");
+    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true });
+    if (response.ok) {
+      const updated = await response.json();
+      if (updated.completedAt !== null && updated.completedAt !== undefined) {
+        item.insertBefore(makeCompletedDate(updated.completedAt), item.querySelector(".bar"));
       }
-      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false });
     }
     updateCounts();
     return;
@@ -326,45 +378,95 @@ goalList.addEventListener("click", async function (event) {
     const item = deleteButton.closest("li");
     const response = await callApi("DELETE", "/api/goals/" + item.dataset.id);
     if (!response.ok) {
-      if (response.status === 403) {
-        alert("ลบได้เฉพาะเป้าหมายของตัวเองนะ");
-      }
       return;
     }
     item.remove();
     updateCounts();
     return;
   }
+});
 
-  const button = event.target.closest(".done-button");
-  if (button === null || button.classList.contains("done")) {
-    return;
-  }
+const pages = {
+  home: document.getElementById("page-home"),
+  stats: document.getElementById("page-stats"),
+  settings: document.getElementById("page-settings")
+};
 
-  const item = button.closest("li");
-  if (isNotMine(item)) {
-    alert("ปรับเปอร์เซ็นต์ได้เฉพาะเป้าหมายของตัวเองนะ");
-    return;
-  }
-  const percentText = item.querySelector("b");
-  let percent = parseInt(percentText.textContent, 10);
-  percent = Math.min(percent + 10, 100);
+const bottomMenu = document.getElementById("bottom-menu");
 
-  percentText.textContent = percent + "%";
-  item.querySelector(".fill").style.width = percent + "%";
+function renderStats() {
+  const total = allGoals.length;
+  const done = allGoals.filter(function (goal) {
+    return goal.done;
+  }).length;
+  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+  document.getElementById("stats-total").textContent = "จำนวนเป้าหมายทั้งหมด: " + total;
+  document.getElementById("stats-done").textContent = "ทำสำเร็จ: " + done;
+  document.getElementById("stats-not-done").textContent = "กำลังทำ: " + (total - done);
+  document.getElementById("stats-percent").textContent = "ความสำเร็จรวม: " + percent + "%";
+  document.getElementById("stats-fill").style.width = percent + "%";
 
-  if (percent === 100) {
-    button.textContent = "ทำแล้ว ✓";
-    button.classList.add("done");
-    const response = await callApi("PUT", "/api/goals/" + item.dataset.id, { done: true });
-    if (response.ok) {
-      const updated = await response.json();
-      if (updated.completedAt !== null && updated.completedAt !== undefined) {
-        item.insertBefore(makeCompletedDate(updated.completedAt), item.querySelector(".bar"));
-      }
+  const box = document.getElementById("stats-categories");
+  box.innerHTML = "";
+  categoryOrder.forEach(function (category) {
+    const group = allGoals.filter(function (goal) {
+      return goal.category === category;
+    });
+    if (group.length === 0) {
+      return;
     }
+    const groupDone = group.filter(function (goal) {
+      return goal.done;
+    }).length;
+    const groupPercent = Math.round((groupDone / group.length) * 100);
+
+    const row = document.createElement("div");
+    row.className = "stat-row";
+
+    const top = document.createElement("div");
+    top.className = "stat-row-top";
+    const name = document.createElement("span");
+    name.textContent = categoryIcons[category] + " " + category;
+    const count = document.createElement("b");
+    count.textContent = groupDone + "/" + group.length;
+    top.appendChild(name);
+    top.appendChild(count);
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const fill = document.createElement("div");
+    fill.className = "fill";
+    fill.style.width = groupPercent + "%";
+    bar.appendChild(fill);
+
+    row.appendChild(top);
+    row.appendChild(bar);
+    box.appendChild(row);
+  });
+}
+
+function showPage(name) {
+  Object.keys(pages).forEach(function (key) {
+    pages[key].classList.toggle("active", key === name);
+  });
+  bottomMenu.querySelectorAll(".menu-item").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.page === name);
+  });
+  if (name === "stats") {
+    renderStats();
   }
-  updateCounts();
+}
+
+bottomMenu.addEventListener("click", function (event) {
+  const item = event.target.closest(".menu-item");
+  if (item === null) {
+    return;
+  }
+  showPage(item.dataset.page);
+});
+
+hideDoneCheckbox.addEventListener("change", function () {
+  loadGoals();
 });
 
 const glitterSymbols = ["✦", "✧", "✩", "✪"];

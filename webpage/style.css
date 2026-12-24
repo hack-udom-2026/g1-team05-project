@@ -7,7 +7,7 @@ body {
   color: #5b4330;
   max-width: 600px;
   margin: 0 auto;
-  padding: 48px 20px;
+  padding: 48px 20px 92px;
   text-align: center;
 }
 
@@ -102,6 +102,142 @@ p {
   margin: 16px 0 4px;
 }
 
+#page-header {
+  margin-bottom: 12px;
+}
+
+#page-header h1 {
+  margin-bottom: 6px;
+}
+
+#today-text {
+  margin: 0;
+  font-size: 15px;
+  color: #b07c50;
+}
+
+.day-goal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ead9c2;
+}
+
+.day-goal-row:last-child {
+  border-bottom: none;
+}
+
+.day-goal-row p {
+  margin: 8px 0;
+}
+
+#fab-add {
+  position: fixed;
+  right: 20px;
+  bottom: 88px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  font-size: 28px;
+  line-height: 1;
+  border-radius: 50%;
+  background-color: #8b5e3c;
+  box-shadow: 0 4px 14px rgba(107, 78, 55, 0.4);
+  z-index: 1;
+  display: none;
+}
+
+#add-card,
+#goal-list {
+  display: none;
+}
+
+#logout-button {
+  background-color: #9a846e;
+}
+
+.login-row {
+  display: flex;
+  gap: 10px;
+}
+
+.login-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+#register-button {
+  background-color: #b07c50;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+#bottom-menu {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  background-color: #fffaf2;
+  border: 3px solid #c68642;
+  border-radius: 22px;
+  box-shadow: 0 4px 20px rgba(107, 78, 55, 0.2);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.menu-item {
+  width: auto;
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: none;
+  color: #9a846e;
+  border-radius: 0;
+}
+
+.menu-item.active {
+  background-color: #8b5e3c;
+  color: #fffaf2;
+}
+
+.stat-row {
+  margin-bottom: 14px;
+}
+
+.stat-row-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.stat-row-top b {
+  color: #a86b3c;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: #5b4330;
+}
+
+input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: #8b5e3c;
+}
+
 ul {
   list-style: none;
   margin: 0;
@@ -139,22 +275,19 @@ li:last-child {
   color: #a86b3c;
 }
 
-#add-card,
-#goal-list {
-  display: none;
-}
-
-#logout-button {
-  background-color: #9a846e;
-}
-
-.owner {
-  color: #9a846e;
+.status {
   font-size: 12px;
-  max-width: 40%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: #9a846e;
+}
+
+.status[data-status="doing"] {
+  color: #d4a017;
+  font-weight: 500;
+}
+
+.status[data-status="done"] {
+  color: #79a56b;
+  font-weight: 650;
 }
 
 .deadline {
@@ -212,45 +345,36 @@ li:last-child {
   background-color: #e07b54;
 }
 
-.category-header[data-category="อื่นๆ"] {
-  background-color: #9a846e;
-}
-
 .actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
 
-.done-button,
 .edit-button,
-.minus-button,
-.delete-button {
+.delete-button,
+.complete-button {
   width: auto;
   padding: 6px 14px;
   font-size: 13px;
   border-radius: 8px;
 }
 
-.done-button {
-  background-color: #8b5e3c;
+.complete-button {
+  background-color: #79a56b;
+}
+
+.complete-button.done {
+  background: #e7d5b8;
+  color: #6f4e37;
 }
 
 .edit-button {
   background-color: #b07c50;
 }
 
-.minus-button {
-  background-color: #a86b3c;
-}
-
 .delete-button {
   background-color: #c0392b;
-}
-
-.done-button.done {
-  background: #e7d5b8;
-  color: #6f4e37;
 }
 
 .glitter {
