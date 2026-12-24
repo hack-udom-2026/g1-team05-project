@@ -10,8 +10,8 @@ const dayGoalsTitle = document.getElementById("day-goals-title");
 const dayGoalsList = document.getElementById("day-goals-list");
 const loginCard = document.getElementById("login-card");
 const addCard = document.getElementById("add-card");
-const phoneInput = document.getElementById("phone");
-const studentIdInput = document.getElementById("student-id");
+const identifierInput = document.getElementById("identifier");
+const passwordInput = document.getElementById("password");
 const loginButton = document.getElementById("login-button");
 const registerButton = document.getElementById("register-button");
 const logoutButton = document.getElementById("logout-button");
@@ -307,22 +307,44 @@ async function checkLogin() {
 checkLogin();
 
 loginButton.addEventListener("click", async function () {
-  const response = await callApi("POST", "/api/auth/login", { phone: phoneInput.value, studentId: studentIdInput.value });
+  const response = await callApi("POST", "/api/auth/login", { identifier: identifierInput.value, password: passwordInput.value });
   if (!response.ok) {
     const data = await response.json().catch(function () {
       return {};
     });
-    alert(data.error || "เบอร์โทรหรือรหัสนักเรียนไม่ถูกต้อง");
+    alert(data.error || "เข้าสู่ระบบไม่สำเร็จ");
     return;
   }
   const user = await response.json();
-  phoneInput.value = "";
-  studentIdInput.value = "";
+  identifierInput.value = "";
+  passwordInput.value = "";
   showLoggedIn(user.phone);
 });
 
 registerButton.addEventListener("click", async function () {
-  const response = await callApi("POST", "/api/auth/register", { phone: phoneInput.value, studentId: studentIdInput.value });
+  const identifier = identifierInput.value.trim();
+  const password = passwordInput.value;
+  if (identifier === "" || password.length < 4) {
+    alert("กรอกเบอร์โทรหรือรหัสนักเรียน พร้อมรหัสผ่าน 4 ตัวขึ้นไปก่อนนะ");
+    return;
+  }
+
+  let phone = "";
+  let studentId = "";
+  if (/^\d{10}$/.test(identifier)) {
+    phone = identifier;
+    studentId = prompt("กรอกเบอร์โทรแล้ว ยืนยันรหัสนักเรียนของเธอด้วย");
+  } else {
+    studentId = identifier;
+    phone = prompt("กรอกรหัสนักเรียนแล้ว ยืนยันเบอร์โทร 10 หลักของเธอด้วย");
+  }
+  if (phone === null || studentId === null) {
+    return;
+  }
+  phone = phone.trim();
+  studentId = studentId.trim();
+
+  const response = await callApi("POST", "/api/auth/register", { phone: phone, studentId: studentId, password: password });
   if (!response.ok) {
     const data = await response.json().catch(function () {
       return {};
@@ -331,8 +353,8 @@ registerButton.addEventListener("click", async function () {
     return;
   }
   const user = await response.json();
-  phoneInput.value = "";
-  studentIdInput.value = "";
+  identifierInput.value = "";
+  passwordInput.value = "";
   showLoggedIn(user.phone);
 });
 

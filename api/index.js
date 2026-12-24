@@ -28,8 +28,11 @@ function ensureTable() {
         await env.DB.prepare("ALTER TABLE goals ADD COLUMN owner TEXT").run();
       } catch (error) {}
       await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL UNIQUE, student_id TEXT NOT NULL)"
+        "CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL UNIQUE, student_id TEXT NOT NULL, password TEXT)"
       ).run();
+      try {
+        await env.DB.prepare("ALTER TABLE students ADD COLUMN password TEXT").run();
+      } catch (error) {}
       await env.DB.prepare(
         "UPDATE goals SET category = 'พัฒนาตนเอง' WHERE category = 'อื่นๆ'"
       ).run();
@@ -130,23 +133,33 @@ app.delete("/api/goals/:id", async (req, res) => {
   res.status(204).end();
 });
 
+async function hashPassword(phone, password) {
+  const data = new TextEncoder().encode("goal-tracker:" + phone + ":" + password);
+  const buffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buffer)).map(function (byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+}
+
 app.post("/api/auth/register", async (req, res) => {
   await ensureTable();
   const body = req.body || {};
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const studentId = typeof body.studentId === "string" ? body.studentId.trim() : "";
-  if (!/^\d{10}$/.test(phone) || !/^\d{4,}$/.test(studentId)) {
-    res.status(400).json({ error: "เบอร์โทรต้องเป็นตัวเลข 10 หลัก และรหัสนักเรียนต้องเป็นตัวเลขอย่างน้อย 4 หลัก" });
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!/^\d{10}$/.test(phone) || !/^\d{4,}$/.test(studentId) || password.length < 4) {
+    res.status(400).json({ error: "สมัครต้องกรอกเบอร์โทร 10 หลัก รหัสนักเรียนอย่างน้อย 4 หลัก และรหัสผ่านอย่างน้อย 4 ตัว" });
     return;
   }
 
-  const existing = await env.DB.prepare("SELECT id FROM students WHERE phone = ?").bind(phone).first();
+  const existing = await env.DB.prepare("SELECT id FROM students WHERE phone = ? OR student_id = ?").bind(phone, studentId).first();
   if (existing !== null) {
-    res.status(409).json({ error: "เบอร์โทรนี้สมัครแล้ว กดเข้าสู่ระบบแทนนะ" });
+    res.status(409).json({ error: "เบอร์โทรหรือรหัสนักเรียนนี้สมัครแล้ว กดเข้าสู่ระบบแทนนะ" });
     return;
   }
 
-  await env.DB.prepare("INSERT INTO students (phone, student_id) VALUES (?, ?)").bind(phone, studentId).run();
+  const hash = await hashPassword(phone, password);
+  await env.DB.prepare("INSERT INTO students (phone, student_id, password) VALUES (?, ?, ?)").bind(phone, studentId, hash).run();
   res.setHeader("Set-Cookie", sessionCookie(phone));
   res.status(201).json({ phone: phone, studentId: studentId });
 });
@@ -154,25 +167,35 @@ app.post("/api/auth/register", async (req, res) => {
 app.post("/api/auth/login", async (req, res) => {
   await ensureTable();
   const body = req.body || {};
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-  const studentId = typeof body.studentId === "string" ? body.studentId.trim() : "";
-  if (!/^\d{10}$/.test(phone) || !/^\d{4,}$/.test(studentId)) {
-    res.status(400).json({ error: "เบอร์โทรต้องเป็นตัวเลข 10 หลัก และรหัสนักเรียนต้องเป็นตัวเลขอย่างน้อย 4 หลัก" });
+  const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (identifier === "" || password.length < 4) {
+    res.status(400).json({ error: "กรอกเบอร์โทรหรือรหัสนักเรียน และรหัสผ่าน 4 ตัวขึ้นไป" });
     return;
   }
 
-  const row = await env.DB.prepare("SELECT * FROM students WHERE phone = ?").bind(phone).first();
+  const row = await env.DB.prepare("SELECT * FROM students WHERE phone = ? OR student_id = ?").bind(identifier, identifier).first();
   if (row === null) {
     res.status(401).json({ error: "ยังไม่ได้สมัครสมาชิก กดปุ่มสมัครสมาชิกก่อนนะ" });
     return;
   }
-  if (row.student_id !== studentId) {
-    res.status(401).json({ error: "รหัสนักเรียนไม่ถูกต้อง" });
+
+  if (row.password === null || row.password === "") {
+    const hash = await hashPassword(row.phone, password);
+    await env.DB.prepare("UPDATE students SET password = ? WHERE id = ?").bind(hash, row.id).run();
+    res.setHeader("Set-Cookie", sessionCookie(row.phone));
+    res.json({ phone: row.phone });
     return;
   }
 
-  res.setHeader("Set-Cookie", sessionCookie(phone));
-  res.json({ phone: phone, studentId: studentId });
+  const hash = await hashPassword(row.phone, password);
+  if (row.password !== hash) {
+    res.status(401).json({ error: "รหัสผ่านไม่ถูกต้อง" });
+    return;
+  }
+
+  res.setHeader("Set-Cookie", sessionCookie(row.phone));
+  res.json({ phone: row.phone });
 });
 
 app.post("/api/auth/logout", (req, res) => {

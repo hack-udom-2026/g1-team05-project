@@ -158,16 +158,6 @@ p {
   background-color: #8fb6e0;
 }
 
-.login-row {
-  display: flex;
-  gap: 10px;
-}
-
-.login-row input {
-  flex: 1;
-  min-width: 0;
-}
-
 #register-button {
   background-color: #8fb6e0;
 }
