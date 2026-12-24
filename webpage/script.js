@@ -120,12 +120,17 @@ function makeGoalRow(goal) {
   editButton.className = "edit-button";
   editButton.textContent = "แก้ไข";
 
+  const fiftyButton = document.createElement("button");
+  fiftyButton.className = "fifty-button";
+  fiftyButton.textContent = "50%";
+
   const deleteButton = document.createElement("button");
   deleteButton.className = "delete-button";
   deleteButton.textContent = "ลบ";
 
   actions.appendChild(completeButton);
   actions.appendChild(editButton);
+  actions.appendChild(fiftyButton);
   actions.appendChild(deleteButton);
 
   bar.appendChild(fill);
@@ -373,6 +378,25 @@ goalList.addEventListener("click", async function (event) {
     return;
   }
 
+  const fiftyButton = event.target.closest(".fifty-button");
+  if (fiftyButton !== null) {
+    const item = fiftyButton.closest("li");
+    const wasDone = parseInt(item.querySelector("b").textContent, 10) === 100;
+    setStatus(item, 50);
+    if (wasDone) {
+      const completeButton = item.querySelector(".complete-button");
+      completeButton.textContent = "✓ เสร็จแล้ว";
+      completeButton.classList.remove("done");
+      const doneDate = item.querySelector(".completed-date");
+      if (doneDate !== null) {
+        doneDate.remove();
+      }
+      await callApi("PUT", "/api/goals/" + item.dataset.id, { done: false });
+    }
+    updateCounts();
+    return;
+  }
+
   const deleteButton = event.target.closest(".delete-button");
   if (deleteButton !== null) {
     const item = deleteButton.closest("li");
@@ -470,7 +494,7 @@ hideDoneCheckbox.addEventListener("change", function () {
 });
 
 const glitterSymbols = ["✦", "✧", "✩", "✪"];
-const glitterColors = ["#ff6fae", "#5ac8fa", "#b98ec9", "#79c96b", "#ffd54a", "#dcdce4"];
+const glitterColors = ["#7fb3e8", "#a8ccf0", "#5b8fc9", "#c9dff5", "#4a86c9", "#8fb6e0"];
 
 for (let i = 0; i < 24; i++) {
   const sparkle = document.createElement("span");

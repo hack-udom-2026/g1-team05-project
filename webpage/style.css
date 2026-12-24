@@ -1,10 +1,10 @@
 /* CSS: หน้าตา สี ขนาด ตำแหน่ง */
 body {
   font-family: "Comic Sans MS", "Marker Felt", "Chalkboard SE", "Trebuchet MS", system-ui, sans-serif;
-  background-color: #f4ece0;
+  background-color: #eef4fb;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='60'%3E%3Cg opacity='0.15' font-size='36'%3E%3Ctext x='5' y='45'%3E%E2%98%85%3C/text%3E%3Ctext x='45' y='45'%3E%E2%9C%8F%8F%EF%B8%8F%3C/text%3E%3Ctext x='95' y='45'%3E%F0%9F%96%8A%EF%B8%8F%3C/text%3E%3Ctext x='145' y='45'%3E%F0%9F%A7%BD%3C/text%3E%3Ctext x='185' y='45'%3E%E2%98%85%3C/text%3E%3C/svg%3E");
   background-repeat: repeat;
-  color: #5b4330;
+  color: #2c4a6e;
   max-width: 600px;
   margin: 0 auto;
   padding: 48px 20px 92px;
@@ -16,20 +16,20 @@ h1 {
   font-weight: 650;
   letter-spacing: -0.5px;
   margin-bottom: 4px;
-  color: #6f4e37;
+  color: #2f5e94;
 }
 
 h1::before,
 h1::after {
   content: "★";
-  color: #c68642;
+  color: #7fb3e8;
   margin: 0 12px;
 }
 
 h2 {
   font-size: 16px;
   font-weight: 400;
-  color: #b07c50;
+  color: #5b8fc9;
   margin-top: 0;
   margin-bottom: 32px;
 }
@@ -37,7 +37,7 @@ h2 {
 h2::before,
 h2::after {
   content: "✦";
-  color: #b07c50;
+  color: #5b8fc9;
   margin: 0 8px;
 }
 
@@ -49,16 +49,16 @@ select {
   margin-bottom: 12px;
   padding: 12px 14px;
   font-size: 15px;
-  color: #5b4330;
-  background-color: #fffaf2;
-  border: 1px solid #dcc3a3;
+  color: #2c4a6e;
+  background-color: #fdfeff;
+  border: 1px solid #c6d9f0;
   border-radius: 10px;
 }
 
 input:focus,
 select:focus {
   outline: none;
-  border-color: #b07c50;
+  border-color: #7fa8dd;
 }
 
 input,
@@ -73,29 +73,29 @@ button {
   font-size: 15px;
   font-weight: 500;
   color: #ffffff;
-  background-color: #8b5e3c;
+  background-color: #5b8fc9;
   border: none;
   border-radius: 10px;
   cursor: pointer;
 }
 
 button:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.05);
 }
 
 p {
-  color: #9a846e;
+  color: #7d95b5;
   font-size: 14px;
   margin: 24px 0 8px;
 }
 
 .card {
-  border: 3px solid #c68642;
+  border: 3px solid #aecbec;
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 24px;
-  background-color: #fffaf2;
-  box-shadow: 0 4px 20px rgba(107, 78, 55, 0.1);
+  background-color: #fdfeff;
+  box-shadow: 0 4px 20px rgba(44, 74, 110, 0.08);
 }
 
 .card p {
@@ -113,7 +113,7 @@ p {
 #today-text {
   margin: 0;
   font-size: 15px;
-  color: #b07c50;
+  color: #5b8fc9;
 }
 
 .day-goal-row {
@@ -122,7 +122,7 @@ p {
   align-items: center;
   font-size: 14px;
   padding: 8px 0;
-  border-bottom: 1px solid #ead9c2;
+  border-bottom: 1px solid #dbe7f5;
 }
 
 .day-goal-row:last-child {
@@ -143,8 +143,8 @@ p {
   font-size: 28px;
   line-height: 1;
   border-radius: 50%;
-  background-color: #8b5e3c;
-  box-shadow: 0 4px 14px rgba(107, 78, 55, 0.4);
+  background-color: #5b8fc9;
+  box-shadow: 0 4px 14px rgba(44, 74, 110, 0.35);
   z-index: 1;
   display: none;
 }
@@ -155,7 +155,7 @@ p {
 }
 
 #logout-button {
-  background-color: #9a846e;
+  background-color: #8fb6e0;
 }
 
 .login-row {
@@ -169,7 +169,7 @@ p {
 }
 
 #register-button {
-  background-color: #b07c50;
+  background-color: #8fb6e0;
 }
 
 .page {
@@ -186,10 +186,10 @@ p {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  background-color: #fffaf2;
-  border: 3px solid #c68642;
+  background-color: #fdfeff;
+  border: 3px solid #aecbec;
   border-radius: 22px;
-  box-shadow: 0 4px 20px rgba(107, 78, 55, 0.2);
+  box-shadow: 0 4px 20px rgba(44, 74, 110, 0.15);
   overflow: hidden;
   z-index: 2;
 }
@@ -200,13 +200,13 @@ p {
   font-size: 13px;
   line-height: 1.4;
   background: none;
-  color: #9a846e;
+  color: #7d95b5;
   border-radius: 0;
 }
 
 .menu-item.active {
-  background-color: #8b5e3c;
-  color: #fffaf2;
+  background-color: #5b8fc9;
+  color: #fdfeff;
 }
 
 .stat-row {
@@ -221,7 +221,7 @@ p {
 }
 
 .stat-row-top b {
-  color: #a86b3c;
+  color: #4a7fc1;
 }
 
 .setting-row {
@@ -229,30 +229,30 @@ p {
   align-items: center;
   gap: 10px;
   font-size: 15px;
-  color: #5b4330;
+  color: #2c4a6e;
 }
 
 input[type="checkbox"] {
   width: auto;
   margin: 0;
-  accent-color: #8b5e3c;
+  accent-color: #5b8fc9;
 }
 
 ul {
   list-style: none;
   margin: 0;
   padding: 3px;
-  background-color: #c68642;
+  background-color: #5b8fc9;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(107, 78, 55, 0.1);
+  box-shadow: 0 4px 20px rgba(44, 74, 110, 0.08);
   text-align: left;
 }
 
 li {
   padding: 14px 16px;
-  color: #5b4330;
-  background-color: #fffaf2;
-  border-bottom: 1px solid #ead9c2;
+  color: #2c4a6e;
+  background-color: #fdfeff;
+  border-bottom: 1px solid #dbe7f5;
 }
 
 li:first-child {
@@ -272,48 +272,48 @@ li:last-child {
 }
 
 .goal-row b {
-  color: #a86b3c;
+  color: #4a7fc1;
 }
 
 .status {
   font-size: 12px;
-  color: #9a846e;
+  color: #7d95b5;
 }
 
 .status[data-status="doing"] {
-  color: #d4a017;
+  color: #2f6bb8;
   font-weight: 500;
 }
 
 .status[data-status="done"] {
-  color: #79a56b;
+  color: #2f6bb8;
   font-weight: 650;
 }
 
 .deadline {
   margin-top: 4px;
   font-size: 13px;
-  color: #9a846e;
+  color: #7d95b5;
 }
 
 .completed-date {
   margin-top: 4px;
   font-size: 13px;
   font-weight: 650;
-  color: #79a56b;
+  color: #2f6bb8;
 }
 
 .bar {
   height: 8px;
   margin-top: 10px;
-  background-color: #eee0cd;
+  background-color: #dbe7f5;
   border-radius: 20px;
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  background-color: #a86b3c;
+  background-color: #5b8fc9;
   border-radius: 20px;
 }
 
@@ -321,28 +321,28 @@ li:last-child {
   padding: 8px 16px;
   font-size: 15px;
   font-weight: 650;
-  color: #fffaf2;
-  background-color: #b07c50;
+  color: #fdfeff;
+  background-color: #8fb6e0;
 }
 
 .category-header[data-category="เรียน"] {
-  background-color: #6c8ebf;
+  background-color: #4a7fc1;
 }
 
 .category-header[data-category="สุขภาพ"] {
-  background-color: #79a56b;
+  background-color: #5fa3d9;
 }
 
 .category-header[data-category="งานอดิเรก"] {
-  background-color: #b98ec9;
+  background-color: #7db4e6;
 }
 
 .category-header[data-category="การเงิน"] {
-  background-color: #d4a017;
+  background-color: #3f6ea6;
 }
 
 .category-header[data-category="พัฒนาตนเอง"] {
-  background-color: #e07b54;
+  background-color: #2f5e94;
 }
 
 .actions {
@@ -353,7 +353,8 @@ li:last-child {
 
 .edit-button,
 .delete-button,
-.complete-button {
+.complete-button,
+.fifty-button {
   width: auto;
   padding: 6px 14px;
   font-size: 13px;
@@ -361,20 +362,24 @@ li:last-child {
 }
 
 .complete-button {
-  background-color: #79a56b;
+  background-color: #4a86c9;
 }
 
 .complete-button.done {
-  background: #e7d5b8;
-  color: #6f4e37;
+  background: #d9e7f7;
+  color: #2c4a6e;
+}
+
+.fifty-button {
+  background-color: #6ea3dc;
 }
 
 .edit-button {
-  background-color: #b07c50;
+  background-color: #8fb6e0;
 }
 
 .delete-button {
-  background-color: #c0392b;
+  background-color: #34557e;
 }
 
 .glitter {
